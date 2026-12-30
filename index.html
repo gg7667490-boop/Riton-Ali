@@ -1,0 +1,1161 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADMIN PANEL | Digital Key & Reseller Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#0a0a10',
+                            card: '#12121a',
+                            sidebar: '#0c0c13',
+                            cyan: '#00f2ff',
+                            pink: '#ec4899',
+                            purple: '#a855f7',
+                            indigo: '#6366f1',
+                            border: 'rgba(255, 255, 255, 0.08)'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0c0c13;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #6366f1, #a855f7);
+            border-radius: 10px;
+        }
+
+        /* Neon Glow Utilities */
+        .glow-cyan {
+            text-shadow: 0 0 12px rgba(0, 242, 255, 0.65);
+        }
+        .glow-box-cyan {
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.25);
+        }
+        .glow-btn-pink {
+            background: linear-gradient(135deg, #ec4899 0%, #d946ef 100%);
+            box-shadow: 0 0 14px rgba(236, 72, 153, 0.45);
+            transition: all 0.2s ease;
+        }
+        .glow-btn-pink:hover {
+            box-shadow: 0 0 22px rgba(236, 72, 153, 0.75);
+            transform: translateY(-1px);
+        }
+        .active-nav-item {
+            background: linear-gradient(90deg, rgba(0, 242, 255, 0.22) 0%, rgba(99, 102, 241, 0.45) 55%, rgba(168, 85, 247, 0.2) 100%);
+            border-left: 3px solid #00f2ff;
+            box-shadow: 0 0 18px rgba(99, 102, 241, 0.35);
+            color: #ffffff !important;
+        }
+        .glass-card {
+            background: rgba(18, 18, 26, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-card:hover {
+            border-color: rgba(0, 242, 255, 0.25);
+        }
+
+        /* Light mode overrides when toggled */
+        html:not(.dark) body {
+            background-color: #f3f4f6;
+            color: #111827;
+        }
+        html:not(.dark) .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            border-color: rgba(0, 0, 0, 0.08);
+            color: #111827;
+        }
+        html:not(.dark) #sidebar {
+            background-color: #ffffff;
+            border-right-color: rgba(0, 0, 0, 0.08);
+        }
+        html:not(.dark) .nav-text {
+            color: #374151;
+        }
+        html:not(.dark) #topbar {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-bottom-color: rgba(0, 0, 0, 0.08);
+        }
+
+        /* Subtle Neon Border Frame */
+        .cyber-frame {
+            border: 1px solid rgba(0, 242, 255, 0.18);
+            box-shadow: inset 0 0 25px rgba(99, 102, 241, 0.06);
+        }
+
+        /* Toast Animation */
+        @keyframes slideInRight {
+            from { transform: translateX(120%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideInRight 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-[#0a0a10] text-gray-100 font-sans antialiased overflow-x-hidden selection:bg-cyan-500 selection:text-black">
+
+    <!-- Mobile Sidebar Overlay Backdrop -->
+    <div id="sidebarOverlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-40 hidden lg:hidden transition-opacity"></div>
+
+    <!-- Main Layout Container -->
+    <div class="flex min-h-screen relative">
+
+        <!-- Left Sidebar Navigation -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-[280px] bg-[#0c0c13] border-r border-white/10 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shrink-0">
+            
+            <!-- Brand Header -->
+            <div class="h-16 px-4 flex items-center justify-between border-b border-white/10 shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full border-2 border-[#00f2ff] glow-box-cyan flex items-center justify-center bg-[#0a0a10] relative">
+                        <i data-lucide="shield-check" class="w-5 h-5 text-[#00f2ff]"></i>
+                        <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-[#00f2ff] rounded-full animate-pulse"></span>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-extrabold tracking-wide text-[#00f2ff] glow-cyan leading-tight">ADMIN PANEL</h1>
+                        <p class="text-[10px] text-gray-400 tracking-widest uppercase">Reseller v2.4</p>
+                    </div>
+                </div>
+                <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition" aria-label="Close sidebar">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Scrollable Navigation Menu -->
+            <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-5 text-sm font-medium">
+                
+                <!-- Main -->
+                <div>
+                    <button onclick="navigate('dashboard')" data-page="dashboard" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">
+                        <i data-lucide="home" class="w-4 h-4 shrink-0"></i>
+                        <span class="nav-text">Dashboard</span>
+                    </button>
+                </div>
+
+                <!-- MANAGEMENT -->
+                <div>
+                    <p class="px-3.5 mb-2 text-[11px] font-bold tracking-widest text-[#00f2ff] uppercase opacity-90">Management</p>
+                    <div class="space-y-1">
+                        <button onclick="navigate('deposit')" data-page="deposit" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">
+                            <i data-lucide="wallet" class="w-4 h-4 shrink-0"></i>
+                            <span class="nav-text">Deposit</span>
+                        </button>
+                        <button onclick="navigate('buy-keys')" data-page="buy-keys" class="nav-link active-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">
+                            <i data-lucide="shopping-cart" class="w-4 h-4 shrink-0 text-[#00f2ff]"></i>
+                            <span class="nav-text font-semibold">Buy Keys</span>
+                        </button>
+                        <button onclick="navigate('my-resellers')" data-page="my-resellers" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">
+                            <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+                            <span class="nav-text">My Resellers</span>
+                        </button>
+                        <button onclick="navigate('my-keys')" data-page="my-keys" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">
+                            <i data-lucide="key-round" class="w-4 h-4 shrink-0"></i>
+                            <span class="nav-text">My Keys</span>
+                        </button>
+                        <button onclick="navigate('reset-keys')" data-page="reset-keys" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">
+                            <i data-lucide="refresh-cw" class="w-4 h-4 shrink-0"></i>
+                            <span class="nav-text">Reset Keys</span>
+                        </button>
+                        <button onclick="navigate('reset-bots')" data-page="reset-bots" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">
+                            <i data-lucide="bot" class="w-4 h-4 shrink-0"></i>
+                            <span class="nav-text">Reset Bots</span>
+                        </button>
+                        <button onclick="navigate('history')" data-page="history" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">
+                            <i data-lucide="history" class="w-4 h-4 shrink-0"></i>
+                            <span class="nav-text">History</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- EARN & SUPPORT -->
+                <div>
+                    <p class="px-3.5 mb-2 text-[11px] font-bold tracking-widest text-[#00f2ff] uppercase opacity-90">Earn & Support</p>
+                    <div class="space-y-1">
+                        <button onclick="navigate('support')" data-page="support" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">
+                            <i data-lucide="headphones" class="w-4 h-4 shrink-0"></i>
+                            <span class="nav-text">Support Ticket</span>
+                        </button>
+                        <button onclick="navigate('refer')" data-page="refer" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">
+                            <i data-lucide="user-plus" class="w-4 h-4 shrink-0"></i>
+                            <span class="nav-text">Refer And Earn Money</span>
+                        </button>
+                        <button onclick="navigate('broadcasts')" data-page="broadcasts" class="nav-link w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">
+                            <div class="flex items-center gap-3">
+                                <i data-lucide="megaphone" class="w-4 h-4 shrink-0"></i>
+                                <span class="nav-text">Broadcasts</span>
+                            </div>
+                            <span class="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">1</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- QUICK LINKS -->
+                <div>
+                    <p class="px-3.5 mb-2 text-[11px] font-bold tracking-widest text-[#00f2ff] uppercase opacity-90">Quick Links</p>
+                    <button onclick="showToast('Opening Tutorial Video: How to Buy in Low Price', 'info')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">
+                        <i data-lucide="play-square" class="w-4 h-4 shrink-0 text-[#00f2ff]"></i>
+                        <span class="nav-text text-xs truncate">HOW TO BUY IN LOW...</span>
+                    </button>
+                </div>
+
+                <!-- BUILDERS -->
+                <div>
+                    <p class="px-3.5 mb-2 text-[11px] font-bold tracking-widest text-[#00f2ff] uppercase opacity-90">Builders</p>
+                    <div class="space-y-1">
+                        <button onclick="navigate('telegram-builder')" data-page="telegram-builder" class="nav-link w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">
+                            <div class="flex items-center gap-3 truncate">
+                                <i data-lucide="bot" class="w-4 h-4 shrink-0"></i>
+                                <span class="nav-text truncate">Telegram Bot Builder</span>
+                            </div>
+                            <span class="bg-[#00f2ff] text-[#0a0a10] text-[9px] font-extrabold px-2 py-0.5 rounded-full shrink-0">NEW</span>
+                        </button>
+                        <button onclick="navigate('website-builder')" data-page="website-builder" class="nav-link w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">
+                            <div class="flex items-center gap-3 truncate">
+                                <i data-lucide="globe" class="w-4 h-4 shrink-0"></i>
+                                <span class="nav-text truncate">Website Builder</span>
+                            </div>
+                            <span class="bg-[#00f2ff] text-[#0a0a10] text-[9px] font-extrabold px-2 py-0.5 rounded-full shrink-0">NEW</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SETTINGS -->
+                <div class="pb-4">
+                    <p class="px-3.5 mb-2 text-[11px] font-bold tracking-widest text-[#00f2ff] uppercase opacity-90">Settings</p>
+                    <div class="space-y-1">
+                        <button onclick="navigate('profile')" data-page="profile" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">
+                            <i data-lucide="user-cog" class="w-4 h-4 shrink-0"></i>
+                            <span class="nav-text">Profile & Password</span>
+                        </button>
+                        <button onclick="navigate('api-docs')" data-page="api-docs" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">
+                            <i data-lucide="code-2" class="w-4 h-4 shrink-0"></i>
+                            <span class="nav-text">API & Documentation</span>
+                        </button>
+                        <button onclick="handleLogout()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-red-400 hover:bg-red-500/10 hover:text-red-300 transition">
+                            <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col min-w-0">
+
+            <!-- Sticky Top Navbar -->
+            <header id="topbar" class="sticky top-0 z-30 h-16 px-4 sm:px-6 bg-[#0c0c13]/90 backdrop-blur-md border-b border-white/10 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <!-- Mobile Hamburger Menu Toggle -->
+                    <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl bg-white/5 border border-white/10 text-gray-200 hover:text-[#00f2ff] transition" aria-label="Open menu">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <h2 id="pageTitle" class="text-base sm:text-lg font-bold tracking-wide text-white flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-[#00f2ff]"></span>
+                        Buy Keys
+                    </h2>
+                </div>
+
+                <!-- Right Controls: Balance, Theme Toggle, Profile Avatar -->
+                <div class="flex items-center gap-2 sm:gap-4">
+                    <!-- Live Wallet Balance Badge -->
+                    <button onclick="navigate('deposit')" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gradient-to-r from-indigo-600/30 to-purple-600/30 border border-[#00f2ff]/40 hover:border-[#00f2ff] transition">
+                        <i data-lucide="wallet" class="w-4 h-4 text-[#00f2ff]"></i>
+                        <span id="topbarBalance" class="text-xs sm:text-sm font-bold text-white">₹100.00</span>
+                    </button>
+
+                    <!-- Dark/Light Theme Icon Toggle -->
+                    <button onclick="toggleTheme()" class="p-2 rounded-full text-[#00f2ff] hover:bg-white/10 transition" title="Toggle Theme">
+                        <i id="themeIcon" data-lucide="moon" class="w-5 h-5"></i>
+                    </button>
+
+                    <!-- Admin Profile Avatar -->
+                    <button onclick="navigate('profile')" class="w-9 h-9 rounded-full border-2 border-[#00f2ff] glow-box-cyan flex items-center justify-center bg-[#0a0a10] relative shrink-0">
+                        <i data-lucide="shield" class="w-4 h-4 text-[#00f2ff]"></i>
+                        <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-400 border-2 border-[#0a0a10] rounded-full"></span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dynamic View Content Container -->
+            <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
+
+                <!-- 1. BUY KEYS VIEW (Default) -->
+                <section id="view-buy-keys" class="view-section space-y-6">
+                    <!-- Feedback / Notice Banner -->
+                    <div class="rounded-2xl border border-red-500/60 bg-red-500/10 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="alert-circle" class="w-5 h-5 text-red-400 shrink-0"></i>
+                            <span class="text-xs sm:text-sm font-bold tracking-wide text-red-300 uppercase">CHECK FEEDBACK • Instant Automated Key Delivery Active</span>
+                        </div>
+                        <button onclick="navigate('my-keys')" class="text-xs font-semibold text-[#00f2ff] hover:underline self-start sm:self-auto">View My Keys →</button>
+                    </div>
+
+                    <!-- Category Filter Pills -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="filterProducts('All')" class="prod-filter px-4 py-1.5 rounded-full text-xs font-semibold bg-gradient-to-r from-indigo-500 to-purple-500 text-white transition">All Keys</button>
+                        <button onclick="filterProducts('Game')" class="prod-filter px-4 py-1.5 rounded-full text-xs font-semibold bg-white/5 border border-white/10 text-gray-300 hover:border-[#00f2ff] transition">Game Licenses</button>
+                        <button onclick="filterProducts('Bot')" class="prod-filter px-4 py-1.5 rounded-full text-xs font-semibold bg-white/5 border border-white/10 text-gray-300 hover:border-[#00f2ff] transition">Bot & Tools</button>
+                        <button onclick="filterProducts('Software')" class="prod-filter px-4 py-1.5 rounded-full text-xs font-semibold bg-white/5 border border-white/10 text-gray-300 hover:border-[#00f2ff] transition">Software Keys</button>
+                    </div>
+
+                    <!-- Products Grid -->
+                    <div id="productsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                        <!-- Injected dynamically via JS -->
+                    </div>
+                </section>
+
+                <!-- 2. DASHBOARD VIEW -->
+                <section id="view-dashboard" class="view-section hidden space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                        <div class="glass-card rounded-2xl p-5 cyber-frame">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Wallet Balance</span>
+                                <div class="p-2 rounded-xl bg-cyan-500/15 text-[#00f2ff]"><i data-lucide="wallet" class="w-5 h-5"></i></div>
+                            </div>
+                            <h3 id="statBalance" class="text-2xl font-extrabold text-white">₹100.00</h3>
+                            <p class="text-xs text-emerald-400 mt-1 flex items-center gap-1"><i data-lucide="trending-up" class="w-3.5 h-3.5"></i> Ready for instant orders</p>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-5 cyber-frame">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Total Keys Owned</span>
+                                <div class="p-2 rounded-xl bg-pink-500/15 text-[#ec4899]"><i data-lucide="key-round" class="w-5 h-5"></i></div>
+                            </div>
+                            <h3 id="statKeys" class="text-2xl font-extrabold text-white">0</h3>
+                            <p class="text-xs text-gray-400 mt-1">Active & generated licenses</p>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-5 cyber-frame">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Active Resellers</span>
+                                <div class="p-2 rounded-xl bg-purple-500/15 text-purple-400"><i data-lucide="users" class="w-5 h-5"></i></div>
+                            </div>
+                            <h3 id="statResellers" class="text-2xl font-extrabold text-white">0</h3>
+                            <p class="text-xs text-emerald-400 mt-1">Sub-panels connected</p>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-5 cyber-frame">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Active Bots</span>
+                                <div class="p-2 rounded-xl bg-indigo-500/15 text-indigo-400"><i data-lucide="bot" class="w-5 h-5"></i></div>
+                            </div>
+                            <h3 id="statBots" class="text-2xl font-extrabold text-white">3</h3>
+                            <p class="text-xs text-cyan-400 mt-1">All systems online</p>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity Table -->
+                    <div class="glass-card rounded-2xl p-5 overflow-hidden">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                <i data-lucide="activity" class="w-4 h-4 text-[#00f2ff]"></i> Recent Activity
+                            </h3>
+                            <button onclick="navigate('history')" class="text-xs text-[#00f2ff] hover:underline font-medium">View All History</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="border-b border-white/10 text-gray-400 text-xs uppercase">
+                                        <th class="py-3 pr-4">Type</th>
+                                        <th class="py-3 pr-4">Description</th>
+                                        <th class="py-3 pr-4">Amount</th>
+                                        <th class="py-3">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentActivityBody" class="divide-y divide-white/5">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. DEPOSIT VIEW -->
+                <section id="view-deposit" class="view-section hidden max-w-2xl mx-auto">
+                    <div class="glass-card rounded-2xl p-6 cyber-frame space-y-5">
+                        <div>
+                            <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                                <i data-lucide="wallet" class="w-5 h-5 text-[#00f2ff]"></i> Add Funds to Wallet (INR / ₹)
+                            </h3>
+                            <p class="text-xs text-gray-400 mt-1">Select an Indian payment method, choose or enter an amount in ₹, and provide your UTR / Transaction ID.</p>
+                        </div>
+
+                        <form id="depositForm" onsubmit="handleDeposit(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-300 uppercase mb-2">Payment Method</label>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="payMethod" value="UPI" class="peer sr-only" checked>
+                                        <div class="p-3 rounded-xl border border-white/10 bg-white/5 text-center text-xs sm:text-sm font-bold peer-checked:border-[#00f2ff] peer-checked:bg-cyan-500/20 peer-checked:text-[#00f2ff] transition">UPI</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="payMethod" value="PhonePe" class="peer sr-only">
+                                        <div class="p-3 rounded-xl border border-white/10 bg-white/5 text-center text-xs sm:text-sm font-bold peer-checked:border-purple-500 peer-checked:bg-purple-500/20 peer-checked:text-purple-300 transition">PhonePe</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="payMethod" value="Google Pay" class="peer sr-only">
+                                        <div class="p-3 rounded-xl border border-white/10 bg-white/5 text-center text-xs sm:text-sm font-bold peer-checked:border-blue-400 peer-checked:bg-blue-500/20 peer-checked:text-blue-300 transition">Google Pay</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="payMethod" value="Paytm" class="peer sr-only">
+                                        <div class="p-3 rounded-xl border border-white/10 bg-white/5 text-center text-xs sm:text-sm font-bold peer-checked:border-sky-400 peer-checked:bg-sky-500/20 peer-checked:text-sky-300 transition">Paytm</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="payMethod" value="Bank Transfer / IMPS" class="peer sr-only">
+                                        <div class="p-3 rounded-xl border border-white/10 bg-white/5 text-center text-xs sm:text-sm font-bold peer-checked:border-emerald-400 peer-checked:bg-emerald-500/20 peer-checked:text-emerald-300 transition">IMPS / Bank</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="payMethod" value="Crypto USDT" class="peer sr-only">
+                                        <div class="p-3 rounded-xl border border-white/10 bg-white/5 text-center text-xs sm:text-sm font-bold peer-checked:border-yellow-400 peer-checked:bg-yellow-500/20 peer-checked:text-yellow-300 transition">Crypto USDT</div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Quick Amount Buttons (INR) -->
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-300 uppercase mb-2">Quick Select Amount (Starts from ₹1)</label>
+                                <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                                    <button type="button" onclick="setDepositAmount(1)" class="py-2 rounded-lg bg-white/5 border border-white/10 text-xs font-bold text-cyan-300 hover:border-[#00f2ff] hover:bg-cyan-500/15 transition">₹1</button>
+                                    <button type="button" onclick="setDepositAmount(10)" class="py-2 rounded-lg bg-white/5 border border-white/10 text-xs font-bold text-cyan-300 hover:border-[#00f2ff] hover:bg-cyan-500/15 transition">₹10</button>
+                                    <button type="button" onclick="setDepositAmount(50)" class="py-2 rounded-lg bg-white/5 border border-white/10 text-xs font-bold text-cyan-300 hover:border-[#00f2ff] hover:bg-cyan-500/15 transition">₹50</button>
+                                    <button type="button" onclick="setDepositAmount(100)" class="py-2 rounded-lg bg-white/5 border border-white/10 text-xs font-bold text-cyan-300 hover:border-[#00f2ff] hover:bg-cyan-500/15 transition">₹100</button>
+                                    <button type="button" onclick="setDepositAmount(500)" class="py-2 rounded-lg bg-white/5 border border-white/10 text-xs font-bold text-cyan-300 hover:border-[#00f2ff] hover:bg-cyan-500/15 transition">₹500</button>
+                                    <button type="button" onclick="setDepositAmount(1000)" class="py-2 rounded-lg bg-white/5 border border-white/10 text-xs font-bold text-cyan-300 hover:border-[#00f2ff] hover:bg-cyan-500/15 transition">₹1,000</button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-300 uppercase mb-2">Amount (INR / ₹) — Min ₹1</label>
+                                <input id="depositAmount" type="number" min="1" step="1" placeholder="e.g. 1" required class="w-full px-4 py-3 rounded-xl bg-[#0a0a10] border border-white/15 text-white focus:outline-none focus:border-[#00f2ff] transition">
+                            </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-300 uppercase mb-2">Amount (INR / ₹)</label>
+                                <input id="depositAmount" type="number" min="1" step="0.01" placeholder="e.g. 500.00" required class="w-full px-4 py-3 rounded-xl bg-[#0a0a10] border border-white/15 text-white focus:outline-none focus:border-[#00f2ff] transition">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-300 uppercase mb-2">UTR / Transaction ID</label>
+                                <input id="depositTrx" type="text" placeholder="e.g. 436512894512" required class="w-full px-4 py-3 rounded-xl bg-[#0a0a10] border border-white/15 text-white focus:outline-none focus:border-[#00f2ff] transition">
+                            </div>
+
+                            <button type="submit" class="w-full py-3 rounded-xl glow-btn-pink text-white font-bold text-sm tracking-wide uppercase">
+                                Confirm & Add Funds
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- 4. MY KEYS VIEW -->
+                <section id="view-my-keys" class="view-section hidden space-y-4">
+                    <div class="glass-card rounded-2xl p-5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                <i data-lucide="key-round" class="w-4 h-4 text-[#00f2ff]"></i> Purchased & Generated Keys
+                            </h3>
+                            <button onclick="navigate('buy-keys')" class="px-4 py-2 rounded-xl glow-btn-pink text-xs font-bold text-white self-start sm:self-auto">+ Buy New Key</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="border-b border-white/10 text-gray-400 text-xs uppercase">
+                                        <th class="py-3 pr-4">Product</th>
+                                        <th class="py-3 pr-4">License Key</th>
+                                        <th class="py-3 pr-4">Duration</th>
+                                        <th class="py-3 pr-4">Status</th>
+                                        <th class="py-3 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="myKeysTableBody" class="divide-y divide-white/5">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. MY RESELLERS VIEW -->
+                <section id="view-my-resellers" class="view-section hidden space-y-4">
+                    <div class="glass-card rounded-2xl p-5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                <i data-lucide="users" class="w-4 h-4 text-[#00f2ff]"></i> My Sub-Resellers
+                            </h3>
+                            <button onclick="openResellerModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-500 text-xs font-bold text-white hover:opacity-90 transition self-start sm:self-auto">+ Add Reseller</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="border-b border-white/10 text-gray-400 text-xs uppercase">
+                                        <th class="py-3 pr-4">Username</th>
+                                        <th class="py-3 pr-4">Balance</th>
+                                        <th class="py-3 pr-4">Keys Bought</th>
+                                        <th class="py-3">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="resellersTableBody" class="divide-y divide-white/5">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. RESET KEYS VIEW -->
+                <section id="view-reset-keys" class="view-section hidden max-w-xl mx-auto">
+                    <div class="glass-card rounded-2xl p-6 cyber-frame space-y-4">
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i data-lucide="refresh-cw" class="w-5 h-5 text-[#00f2ff]"></i> Reset Key HWID
+                        </h3>
+                        <p class="text-xs text-gray-400">Enter a valid license key below to unbind its current device HWID and allow reactivation.</p>
+                        <form onsubmit="handleQuickResetKey(event)" class="space-y-4">
+                            <input id="resetKeyInput" type="text" placeholder="KEY-XXXX-XXXX-XXXX" required class="w-full px-4 py-3 rounded-xl bg-[#0a0a10] border border-white/15 text-white font-mono text-sm focus:outline-none focus:border-[#00f2ff]">
+                            <button type="submit" class="w-full py-3 rounded-xl glow-btn-pink text-white font-bold text-sm uppercase">Reset HWID Now</button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- 7. RESET BOTS VIEW -->
+                <section id="view-reset-bots" class="view-section hidden max-w-xl mx-auto">
+                    <div class="glass-card rounded-2xl p-6 cyber-frame space-y-4">
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i data-lucide="bot" class="w-5 h-5 text-[#00f2ff]"></i> Reset Bot Session / Token
+                        </h3>
+                        <p class="text-xs text-gray-400">Paste your Telegram Bot Token or Instance ID to restart the webhook and clear cached sessions.</p>
+                        <form onsubmit="handleResetBot(event)" class="space-y-4">
+                            <input id="resetBotInput" type="text" placeholder="e.g. 7482910384:AAHdqTcvCH1vGWJxf..." required class="w-full px-4 py-3 rounded-xl bg-[#0a0a10] border border-white/15 text-white font-mono text-sm focus:outline-none focus:border-[#00f2ff]">
+                            <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold text-sm uppercase hover:opacity-95 transition">Reset & Restart Bot</button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- 8. HISTORY VIEW -->
+                <section id="view-history" class="view-section hidden">
+                    <div class="glass-card rounded-2xl p-5">
+                        <h3 class="text-base font-bold text-white flex items-center gap-2 mb-4">
+                            <i data-lucide="history" class="w-4 h-4 text-[#00f2ff]"></i> Transaction & Order History
+                        </h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="border-b border-white/10 text-gray-400 text-xs uppercase">
+                                        <th class="py-3 pr-4">Date</th>
+                                        <th class="py-3 pr-4">Type</th>
+                                        <th class="py-3 pr-4">Details</th>
+                                        <th class="py-3 pr-4">Amount</th>
+                                        <th class="py-3">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historyTableBody" class="divide-y divide-white/5">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 9. SUPPORT TICKET VIEW -->
+                <section id="view-support" class="view-section hidden max-w-2xl mx-auto">
+                    <div class="glass-card rounded-2xl p-6 cyber-frame space-y-4">
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i data-lucide="headphones" class="w-5 h-5 text-[#00f2ff]"></i> Create Support Ticket
+                        </h3>
+                        <form onsubmit="handleSupportTicket(event)" class="space-y-4">
+                            <input type="text" placeholder="Subject (e.g. Key not working / Deposit issue)" required class="w-full px-4 py-3 rounded-xl bg-[#0a0a10] border border-white/15 text-white text-sm focus:outline-none focus:border-[#00f2ff]">
+                            <textarea rows="4" placeholder="Describe your issue in detail..." required class="w-full px-4 py-3 rounded-xl bg-[#0a0a10] border border-white/15 text-white text-sm focus:outline-none focus:border-[#00f2ff]"></textarea>
+                            <button type="submit" class="w-full py-3 rounded-xl glow-btn-pink text-white font-bold text-sm uppercase">Submit Ticket</button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- 10. REFER & EARN VIEW -->
+                <section id="view-refer" class="view-section hidden max-w-2xl mx-auto">
+                    <div class="glass-card rounded-2xl p-6 cyber-frame space-y-5 text-center">
+                        <div class="w-16 h-16 mx-auto rounded-full bg-cyan-500/15 border border-[#00f2ff] flex items-center justify-center">
+                            <i data-lucide="gift" class="w-8 h-8 text-[#00f2ff]"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white">Refer Friends & Earn 10% Commission</h3>
+                        <p class="text-xs sm:text-sm text-gray-400">Share your unique referral link. Earn up to ₹500 bonus per active reseller who joins and deposits in INR.</p>
+                        <div class="flex items-center gap-2 bg-[#0a0a10] border border-white/15 p-2 rounded-xl">
+                            <input id="refLinkInput" type="text" readonly value="https://yourpanel.com/register?ref=ADMIN99" class="flex-1 bg-transparent text-xs sm:text-sm text-[#00f2ff] px-2 focus:outline-none">
+                            <button onclick="copyText('refLinkInput', 'Referral link copied!')" class="px-4 py-2 rounded-lg bg-[#00f2ff] text-[#0a0a10] text-xs font-extrabold hover:opacity-90 transition">COPY</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 11. BROADCASTS VIEW -->
+                <section id="view-broadcasts" class="view-section hidden max-w-2xl mx-auto space-y-4">
+                    <div class="glass-card rounded-2xl p-5 border-l-4 border-l-red-500">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-400 text-[10px] font-bold uppercase">Important Notice</span>
+                            <span class="text-xs text-gray-500">Just now</span>
+                        </div>
+                        <h4 class="text-base font-bold text-white">New Automated Key API v2.4 Live!</h4>
+                        <p class="text-xs sm:text-sm text-gray-300 mt-1">All sub-resellers can now generate and reset keys instantly via the updated API endpoint. Check the API & Documentation section for your secret key.</p>
+                    </div>
+                </section>
+
+                <!-- 12. TELEGRAM BOT BUILDER VIEW -->
+                <section id="view-telegram-builder" class="view-section hidden max-w-2xl mx-auto">
+                    <div class="glass-card rounded-2xl p-6 cyber-frame space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                                <i data-lucide="bot" class="w-5 h-5 text-[#00f2ff]"></i> Telegram Bot Builder
+                            </h3>
+                            <span class="bg-[#00f2ff] text-[#0a0a10] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">NEW</span>
+                        </div>
+                        <p class="text-xs text-gray-400">Launch your own automated Telegram Key Selling Bot in seconds without coding.</p>
+                        <form onsubmit="handleBotBuild(event)" class="space-y-4">
+                            <input type="text" placeholder="Bot Name (e.g. MyKeyStoreBot)" required class="w-full px-4 py-3 rounded-xl bg-[#0a0a10] border border-white/15 text-white text-sm focus:outline-none focus:border-[#00f2ff]">
+                            <input type="text" placeholder="BotFather API Token" required class="w-full px-4 py-3 rounded-xl bg-[#0a0a10] border border-white/15 text-white font-mono text-sm focus:outline-none focus:border-[#00f2ff]">
+                            <button type="submit" class="w-full py-3 rounded-xl glow-btn-pink text-white font-bold text-sm uppercase">Deploy Telegram Bot</button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- 13. WEBSITE BUILDER VIEW -->
+                <section id="view-website-builder" class="view-section hidden max-w-2xl mx-auto">
+                    <div class="glass-card rounded-2xl p-6 cyber-frame space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                                <i data-lucide="globe" class="w-5 h-5 text-[#00f2ff]"></i> Child Website Builder
+                            </h3>
+                            <span class="bg-[#00f2ff] text-[#0a0a10] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">NEW</span>
+                        </div>
+                        <p class="text-xs text-gray-400">Connect your custom domain to automatically clone this reseller panel with your own branding and pricing.</p>
+                        <form onsubmit="handleWebsiteBuild(event)" class="space-y-4">
+                            <input type="text" placeholder="Site Brand Name" required class="w-full px-4 py-3 rounded-xl bg-[#0a0a10] border border-white/15 text-white text-sm focus:outline-none focus:border-[#00f2ff]">
+                            <input type="text" placeholder="Custom Domain (e.g. store.yourdomain.com)" required class="w-full px-4 py-3 rounded-xl bg-[#0a0a10] border border-white/15 text-white text-sm focus:outline-none focus:border-[#00f2ff]">
+                            <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold text-sm uppercase">Connect & Build Website</button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- 14. PROFILE & PASSWORD VIEW -->
+                <section id="view-profile" class="view-section hidden max-w-xl mx-auto">
+                    <div class="glass-card rounded-2xl p-6 cyber-frame space-y-4">
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i data-lucide="user-cog" class="w-5 h-5 text-[#00f2ff]"></i> Profile & Security
+                        </h3>
+                        <form onsubmit="event.preventDefault(); showToast('Profile settings updated successfully!', 'success');" class="space-y-4">
+                            <div>
+                                <label class="block text-xs text-gray-400 mb-1">Admin Username</label>
+                                <input type="text" value="admin_master" class="w-full px-4 py-2.5 rounded-xl bg-[#0a0a10] border border-white/15 text-white text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-400 mb-1">New Password</label>
+                                <input type="password" placeholder="Enter new password" class="w-full px-4 py-2.5 rounded-xl bg-[#0a0a10] border border-white/15 text-white text-sm">
+                            </div>
+                            <button type="submit" class="w-full py-3 rounded-xl glow-btn-pink text-white font-bold text-sm uppercase">Save Changes</button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- 15. API & DOCS VIEW -->
+                <section id="view-api-docs" class="view-section hidden max-w-3xl mx-auto space-y-4">
+                    <div class="glass-card rounded-2xl p-6 cyber-frame space-y-4">
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i data-lucide="code-2" class="w-5 h-5 text-[#00f2ff]"></i> API & Documentation
+                        </h3>
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-2">Your Secret API Key</label>
+                            <div class="flex items-center gap-2 bg-[#0a0a10] border border-white/15 p-2 rounded-xl">
+                                <input id="apiKeyInput" type="text" readonly value="sk_live_9f8a7c6b5e4d3c2b1a00ff22" class="flex-1 bg-transparent text-xs sm:text-sm font-mono text-[#00f2ff] px-2 focus:outline-none">
+                                <button onclick="copyText('apiKeyInput', 'API Key copied to clipboard!')" class="px-4 py-2 rounded-lg bg-[#00f2ff] text-[#0a0a10] text-xs font-extrabold">COPY</button>
+                            </div>
+                        </div>
+                        <div class="bg-[#0a0a10] rounded-xl p-4 border border-white/10 font-mono text-xs text-gray-300 overflow-x-auto">
+                            <p class="text-[#00f2ff] mb-2">// POST /api/v1/keys/buy</p>
+                            <pre>{
+  "api_key": "YOUR_SECRET_KEY",
+  "product_id": "PRO_KEY_30D",
+  "quantity": 1
+}</pre>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Purchase Confirmation Modal -->
+    <div id="buyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="glass-card rounded-2xl max-w-md w-full p-6 cyber-frame space-y-5">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-white">Confirm Key Purchase</h3>
+                <button onclick="closeBuyModal()" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="bg-[#0a0a10] rounded-xl p-4 border border-white/10 space-y-2 text-sm">
+                <div class="flex justify-between"><span class="text-gray-400">Product:</span><span id="modalProdName" class="font-bold text-white"></span></div>
+                <div class="flex justify-between"><span class="text-gray-400">Duration:</span><span id="modalProdDur" class="text-[#00f2ff] font-semibold"></span></div>
+                <div class="flex justify-between border-t border-white/10 pt-2"><span class="text-gray-400">Price:</span><span id="modalProdPrice" class="font-extrabold text-pink-400 text-base"></span></div>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="closeBuyModal()" class="flex-1 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm font-semibold text-gray-300 hover:bg-white/10">Cancel</button>
+                <button onclick="confirmPurchase()" class="flex-1 py-2.5 rounded-xl glow-btn-pink text-sm font-bold text-white">BUY NOW</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Reseller Modal -->
+    <div id="resellerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="glass-card rounded-2xl max-w-md w-full p-6 cyber-frame space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-white">Add New Reseller</h3>
+                <button onclick="closeResellerModal()" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleAddReseller(event)" class="space-y-4">
+                <input id="newResellerName" type="text" placeholder="Reseller Username" required class="w-full px-4 py-2.5 rounded-xl bg-[#0a0a10] border border-white/15 text-white text-sm focus:outline-none focus:border-[#00f2ff]">
+                <input id="newResellerBalance" type="number" min="0" step="0.01" placeholder="Initial Balance (INR / ₹)" required class="w-full px-4 py-2.5 rounded-xl bg-[#0a0a10] border border-white/15 text-white text-sm focus:outline-none focus:border-[#00f2ff]">
+                <button type="submit" class="w-full py-2.5 rounded-xl glow-btn-pink text-sm font-bold text-white">Create Reseller Account</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Floating Telegram Support Button (Bottom-Right) -->
+    <a href="https://t.me/telegram" target="_blank" rel="noopener noreferrer" title="Telegram Support" class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-[#229ED9] hover:bg-[#1e8cc0] text-white flex items-center justify-center shadow-[0_0_20px_rgba(34,158,217,0.6)] hover:scale-105 transition">
+        <i data-lucide="send" class="w-6 h-6"></i>
+    </a>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed top-20 right-4 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- Application Logic & Persistent State -->
+    <script>
+        // INR Currency Formatter Helper
+        function formatINR(amount) {
+            return '₹' + Number(amount).toLocaleString('en-IN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        // Default Products Catalog (Realistic INR Prices)
+        // Default Products Catalog (Starts from ₹1)
+        const PRODUCTS = [
+            { id: 'p1', name: '1-Hour Trial Key', category: 'Game', duration: '1 Hour', price: 1.00, stock: 500 },
+            { id: 'p2', name: '1-Day Access Key', category: 'Game', duration: '1 Day', price: 5.00, stock: 250 },
+            { id: 'p3', name: '7-Day Standard Key', category: 'Bot', duration: '7 Days', price: 25.00, stock: 120 },
+            { id: 'p4', name: '15-Day Pro Key', category: 'Bot', duration: '15 Days', price: 49.00, stock: 85 },
+            { id: 'p5', name: '30-Day VIP Key', category: 'Software', duration: '30 Days', price: 99.00, stock: 64 },
+            { id: 'p6', name: 'Lifetime Reseller Key', category: 'Software', duration: 'Lifetime', price: 499.00, stock: 20 },
+        ];
+
+        // Default State (INR starting from ₹1)
+        const DEFAULT_STATE = {
+            balance: 100.00,
+            bots: 3,
+            keys: [
+                { id: 'k1', product: '30-Day VIP Key', key: 'KEY-A8F2-91C4-X7B1', duration: '30 Days', status: 'Active' },
+                { id: 'k2', product: '1-Day Access Key', key: 'KEY-Z3P9-44L2-M8K5', duration: '1 Day', status: 'Active' }
+            ],
+            resellers: [
+                { username: 'kolkata_seller99', balance: 50.00, keysBought: 42, status: 'Active' },
+                { username: 'cyber_india', balance: 150.00, keysBought: 67, status: 'Active' }
+            ],
+            history: [
+                { date: '2026-12-30 14:20', type: 'Deposit', details: 'UPI / PhonePe • UTR: 436512894512', amount: '+₹100.00', status: 'Completed' },
+                { date: '2026-12-29 19:05', type: 'Purchase', details: '1-Hour Trial Key (1 Hour)', amount: '-₹1.00', status: 'Delivered' }
+            ]
+        };
+
+        let appState = loadState();
+        let selectedProduct = null;
+
+        function loadState() {
+            try {
+                // Fresh localStorage key so ₹1 pricing & ₹100 balance load immediately
+                const saved = localStorage.getItem('cyber_reseller_state_inr_min1_v1');
+                return saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_STATE));
+            } catch (e) {
+                return JSON.parse(JSON.stringify(DEFAULT_STATE));
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('cyber_reseller_state_inr_min1_v1', JSON.stringify(appState));
+            } catch (e) {}
+            renderAll();
+        }
+
+        // Toggle Mobile Sidebar Drawer
+        function toggleSidebar(open) {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (open) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        // Navigate between views
+        const PAGE_TITLES = {
+            'dashboard': 'Dashboard',
+            'deposit': 'Deposit Funds',
+            'buy-keys': 'Buy Keys',
+            'my-resellers': 'My Resellers',
+            'my-keys': 'My Keys',
+            'reset-keys': 'Reset Keys',
+            'reset-bots': 'Reset Bots',
+            'history': 'History',
+            'support': 'Support Ticket',
+            'refer': 'Refer & Earn',
+            'broadcasts': 'Broadcasts',
+            'telegram-builder': 'Telegram Bot Builder',
+            'website-builder': 'Website Builder',
+            'profile': 'Profile & Password',
+            'api-docs': 'API & Documentation'
+        };
+
+        function navigate(page) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`view-${page}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-link').forEach(btn => {
+                btn.classList.remove('active-nav-item');
+                const icon = btn.querySelector('i');
+                if (icon) icon.classList.remove('text-[#00f2ff]');
+            });
+
+            const activeBtn = document.querySelector(`.nav-link[data-page="${page}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('active-nav-item');
+                const icon = activeBtn.querySelector('i');
+                if (icon) icon.classList.add('text-[#00f2ff]');
+            }
+
+            document.getElementById('pageTitle').innerHTML = `<span class="w-2 h-2 rounded-full bg-[#00f2ff]"></span> ${PAGE_TITLES[page] || 'Admin Panel'}`;
+            toggleSidebar(false);
+        }
+
+        // Dark / Light Theme Toggle
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                icon.setAttribute('data-lucide', 'sun');
+            } else {
+                html.classList.add('dark');
+                icon.setAttribute('data-lucide', 'moon');
+            }
+            lucide.createIcons();
+        }
+
+        // Render Products Grid
+        function filterProducts(category) {
+            document.querySelectorAll('.prod-filter').forEach(btn => {
+                btn.className = 'prod-filter px-4 py-1.5 rounded-full text-xs font-semibold bg-white/5 border border-white/10 text-gray-300 hover:border-[#00f2ff] transition';
+            });
+            event.target.className = 'prod-filter px-4 py-1.5 rounded-full text-xs font-semibold bg-gradient-to-r from-indigo-500 to-purple-500 text-white transition';
+            renderProducts(category);
+        }
+
+        function renderProducts(category = 'All') {
+            const grid = document.getElementById('productsGrid');
+            const list = category === 'All' ? PRODUCTS : PRODUCTS.filter(p => p.category === category);
+            grid.innerHTML = list.map(p => `
+                <div class="glass-card rounded-2xl p-5 flex items-center justify-between gap-4 transition">
+                    <div class="min-w-0">
+                        <span class="inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 mb-2">${p.category} • ${p.duration}</span>
+                        <h4 class="text-sm sm:text-base font-bold text-white truncate">${p.name}</h4>
+                        <div class="flex items-center gap-3 mt-2">
+                            <span class="text-lg font-extrabold text-[#00f2ff]">${formatINR(p.price)}</span>
+                            <span class="text-[11px] text-emerald-400 font-medium">Stock: ${p.stock}</span>
+                        </div>
+                    </div>
+                    <button onclick="openBuyModal('${p.id}')" class="px-5 py-2.5 rounded-xl glow-btn-pink text-white font-extrabold text-xs tracking-wider uppercase shrink-0">
+                        BUY
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Purchase Modal Logic
+        function openBuyModal(prodId) {
+            selectedProduct = PRODUCTS.find(p => p.id === prodId);
+            if (!selectedProduct) return;
+            document.getElementById('modalProdName').textContent = selectedProduct.name;
+            document.getElementById('modalProdDur').textContent = selectedProduct.duration;
+            document.getElementById('modalProdPrice').textContent = formatINR(selectedProduct.price);
+            const modal = document.getElementById('buyModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeBuyModal() {
+            const modal = document.getElementById('buyModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function generateRandomKey() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            const seg = () => Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+            return `KEY-${seg()}-${seg()}-${seg()}`;
+        }
+
+        function confirmPurchase() {
+            if (!selectedProduct) return;
+            if (appState.balance < selectedProduct.price) {
+                closeBuyModal();
+                showToast('Insufficient balance! Please deposit funds first.', 'error');
+                return;
+            }
+            const newKey = generateRandomKey();
+            appState.balance = parseFloat((appState.balance - selectedProduct.price).toFixed(2));
+            appState.keys.unshift({
+                id: 'k_' + Date.now(),
+                product: selectedProduct.name,
+                key: newKey,
+                duration: selectedProduct.duration,
+                status: 'Active'
+            });
+            appState.history.unshift({
+                date: new Date().toISOString().slice(0, 16).replace('T', ' '),
+                type: 'Purchase',
+                details: `${selectedProduct.name} (${selectedProduct.duration})`,
+                amount: `-${formatINR(selectedProduct.price)}`,
+                status: 'Delivered'
+            });
+            closeBuyModal();
+            saveState();
+            showToast(`Key generated: ${newKey}`, 'success');
+        }
+
+        // Quick Amount Setter for Deposit Page
+        function setDepositAmount(amt) {
+            const input = document.getElementById('depositAmount');
+            if (input) input.value = amt.toFixed(2);
+        }
+
+        // Deposit Logic
+        function handleDeposit(e) {
+            e.preventDefault();
+            const method = document.querySelector('input[name="payMethod"]:checked').value;
+            const amount = parseFloat(document.getElementById('depositAmount').value);
+            const trx = document.getElementById('depositTrx').value.trim();
+            if (isNaN(amount) || amount <= 0) return;
+
+            appState.balance = parseFloat((appState.balance + amount).toFixed(2));
+            appState.history.unshift({
+                date: new Date().toISOString().slice(0, 16).replace('T', ' '),
+                type: 'Deposit',
+                details: `${method} • UTR: ${trx}`,
+                amount: `+${formatINR(amount)}`,
+                status: 'Completed'
+            });
+            e.target.reset();
+            saveState();
+            showToast(`${formatINR(amount)} added via ${method}!`, 'success');
+        }
+
+        // Reset HWID from My Keys table
+        function resetKeyHWID(keyId) {
+            const item = appState.keys.find(k => k.id === keyId);
+            if (item) {
+                item.status = 'Reset';
+                saveState();
+                showToast(`HWID Reset for ${item.key}`, 'success');
+            }
+        }
+
+        // Quick Reset Key Form
+        function handleQuickResetKey(e) {
+            e.preventDefault();
+            const val = document.getElementById('resetKeyInput').value.trim();
+            const found = appState.keys.find(k => k.key.toLowerCase() === val.toLowerCase());
+            if (found) found.status = 'Reset';
+            saveState();
+            e.target.reset();
+            showToast(`HWID reset request processed for ${val}`, 'success');
+        }
+
+        function handleResetBot(e) {
+            e.preventDefault();
+            e.target.reset();
+            showToast('Bot session & webhook restarted successfully!', 'success');
+        }
+
+        function handleSupportTicket(e) {
+            e.preventDefault();
+            e.target.reset();
+            showToast('Support ticket submitted! Admin will reply soon.', 'success');
+        }
+
+        function handleBotBuild(e) {
+            e.preventDefault();
+            appState.bots += 1;
+            e.target.reset();
+            saveState();
+            showToast('Telegram Bot deployed and online!', 'success');
+        }
+
+        function handleWebsiteBuild(e) {
+            e.preventDefault();
+            e.target.reset();
+            showToast('Custom website connected successfully!', 'success');
+        }
+
+        // Add Reseller Modal
+        function openResellerModal() {
+            const m = document.getElementById('resellerModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeResellerModal() {
+            const m = document.getElementById('resellerModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+        function handleAddReseller(e) {
+            e.preventDefault();
+            const name = document.getElementById('newResellerName').value.trim();
+            const bal = parseFloat(document.getElementById('newResellerBalance').value) || 0;
+            appState.resellers.unshift({ username: name, balance: bal, keysBought: 0, status: 'Active' });
+            e.target.reset();
+            closeResellerModal();
+            saveState();
+            showToast(`Reseller "${name}" added!`, 'success');
+        }
+
+        // Clipboard Copy Helper (Safe for iFrame)
+        function copyRawText(text, msg = 'Copied to clipboard!') {
+            const el = document.createElement('textarea');
+            el.value = text;
+            document.body.appendChild(el);
+            el.select();
+            try {
+                document.execCommand('copy');
+                showToast(msg, 'success');
+            } catch (err) {
+                showToast('Copy failed', 'error');
+            }
+            document.body.removeChild(el);
+        }
+
+        function copyText(inputId, msg) {
+            const input = document.getElementById(inputId);
+            if (input) copyRawText(input.value, msg);
+        }
+
+        function handleLogout() {
+            showToast('Logged out (Demo Mode)', 'info');
+        }
+
+        // Toast Notification System
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const colors = {
+                success: 'border-emerald-500/60 bg-emerald-950/90 text-emerald-200',
+                error: 'border-red-500/60 bg-red-950/90 text-red-200',
+                info: 'border-cyan-500/60 bg-slate-900/95 text-cyan-200'
+            };
+            const toast = document.createElement('div');
+            toast.className = `toast-enter pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs font-semibold backdrop-blur-md flex items-center gap-2 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full ${type === 'error' ? 'bg-red-400' : type === 'success' ? 'bg-emerald-400' : 'bg-[#00f2ff]'} shrink-0"></span><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3200);
+        }
+
+        // Render Dynamic Tables & Counters
+        function renderAll() {
+            document.getElementById('topbarBalance').textContent = formatINR(appState.balance);
+            document.getElementById('statBalance').textContent = formatINR(appState.balance);
+            document.getElementById('statKeys').textContent = appState.keys.length;
+            document.getElementById('statResellers').textContent = appState.resellers.length;
+            document.getElementById('statBots').textContent = appState.bots;
+
+            // My Keys Table
+            document.getElementById('myKeysTableBody').innerHTML = appState.keys.map(k => `
+                <tr class="hover:bg-white/5 transition">
+                    <td class="py-3 pr-4 font-medium text-white">${k.product}</td>
+                    <td class="py-3 pr-4 font-mono text-xs text-[#00f2ff]">${k.key}</td>
+                    <td class="py-3 pr-4 text-gray-300 text-xs">${k.duration}</td>
+                    <td class="py-3 pr-4">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${k.status === 'Active' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-yellow-500/20 text-yellow-400'}">${k.status}</span>
+                    </td>
+                    <td class="py-3 text-right space-x-2 whitespace-nowrap">
+                        <button onclick="copyRawText('${k.key}', 'License key copied!')" class="px-3 py-1 rounded-lg bg-cyan-500/15 text-[#00f2ff] hover:bg-cyan-500/25 text-xs font-semibold">Copy</button>
+                        <button onclick="resetKeyHWID('${k.id}')" class="px-3 py-1 rounded-lg bg-pink-500/15 text-pink-400 hover:bg-pink-500/25 text-xs font-semibold">Reset HWID</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Resellers Table
+            document.getElementById('resellersTableBody').innerHTML = appState.resellers.map(r => `
+                <tr class="hover:bg-white/5 transition">
+                    <td class="py-3 pr-4 font-semibold text-white">${r.username}</td>
+                    <td class="py-3 pr-4 text-[#00f2ff] font-bold">${formatINR(r.balance)}</td>
+                    <td class="py-3 pr-4 text-gray-300">${r.keysBought}</td>
+                    <td class="py-3"><span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold uppercase">${r.status}</span></td>
+                </tr>
+            `).join('');
+
+            // History Table
+            const historyRows = appState.history.map(h => `
+                <tr class="hover:bg-white/5 transition">
+                    <td class="py-3 pr-4 text-xs text-gray-400 whitespace-nowrap">${h.date}</td>
+                    <td class="py-3 pr-4 font-semibold text-white">${h.type}</td>
+                    <td class="py-3 pr-4 text-gray-300 text-xs">${h.details}</td>
+                    <td class="py-3 pr-4 font-bold ${h.amount.startsWith('+') ? 'text-emerald-400' : 'text-pink-400'}">${h.amount}</td>
+                    <td class="py-3"><span class="px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[10px] font-bold uppercase">${h.status}</span></td>
+                </tr>
+            `).join('');
+            document.getElementById('historyTableBody').innerHTML = historyRows;
+
+            // Recent Activity on Dashboard (Top 4)
+            document.getElementById('recentActivityBody').innerHTML = appState.history.slice(0, 4).map(h => `
+                <tr class="hover:bg-white/5 transition">
+                    <td class="py-3 pr-4 font-semibold text-white">${h.type}</td>
+                    <td class="py-3 pr-4 text-gray-300 text-xs">${h.details}</td>
+                    <td class="py-3 pr-4 font-bold ${h.amount.startsWith('+') ? 'text-emerald-400' : 'text-pink-400'}">${h.amount}</td>
+                    <td class="py-3"><span class="px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[10px] font-bold uppercase">${h.status}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        // Initialize App on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderProducts('All');
+            renderAll();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
+```
